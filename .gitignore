@@ -1,0 +1,39 @@
+# Generated lakehouse data and warehouse files
+data/
+*.duckdb
+*.duckdb.*
+*.duckdb*
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# SQLMesh local state
+warehouse/.cache/
+warehouse/logs/
+warehouse/.sqlmesh/
+.sqlmesh/
+.sqlmesh_home/
+logs/
+
+# Environment and secrets
+.env
+.env.local
+*.pem
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

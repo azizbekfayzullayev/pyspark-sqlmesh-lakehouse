@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "cursor/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lakehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+      SPARK_LOCAL_IP: "127.0.0.1"
+      SQLMESH_RUNTIME_ENVIRONMENT: ci
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          pip install -e ".[dev]"
+
+      - name: Run pytest
+        run: pytest -v
+
+      - name: Run end-to-end pipeline
+        run: python -m lakehouse.pipeline --seed 42
+
+      - name: SQLMesh unit tests
+        run: |
+          mkdir -p data/warehouse
+          sqlmesh --paths warehouse test
+
+      - name: SQLMesh plan and apply
+        run: sqlmesh --paths warehouse plan --auto-apply --no-prompts
+
+      - name: SQLMesh audits
+        run: sqlmesh --paths warehouse audit

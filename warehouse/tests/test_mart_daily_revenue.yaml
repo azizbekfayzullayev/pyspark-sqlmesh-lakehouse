@@ -1,0 +1,110 @@
+test_mart_daily_revenue_kpis:
+  model: gold.mart_daily_revenue
+  vars:
+    start_date: '2026-12-02'
+    end_date: '2026-12-02'
+  inputs:
+    gold.fct_orders:
+      rows:
+        - order_item_id: OI0000001
+          order_id: O000001
+          customer_id: C00001
+          product_id: P0001
+          order_date: 2026-12-01
+          order_ts: 2026-12-01 09:00:00
+          status: completed
+          currency: USD
+          channel: web
+          quantity: 2
+          unit_price: 50.0
+          discount_pct: 0.10
+          gross_amount: 100.0
+          discount_amount: 10.0
+          net_amount: 90.0
+          payment_id: PAY000001
+          payment_method: card
+          payment_status: captured
+          payment_amount: 90.0
+          is_completed: true
+          is_refunded: false
+          is_cancelled: false
+        - order_item_id: OI0000002
+          order_id: O000002
+          customer_id: C00002
+          product_id: P0002
+          order_date: 2026-12-02
+          order_ts: 2026-12-02 09:00:00
+          status: completed
+          currency: USD
+          channel: web
+          quantity: 1
+          unit_price: 40.0
+          discount_pct: 0.00
+          gross_amount: 40.0
+          discount_amount: 0.0
+          net_amount: 40.0
+          payment_id: PAY000002
+          payment_method: card
+          payment_status: captured
+          payment_amount: 40.0
+          is_completed: true
+          is_refunded: false
+          is_cancelled: false
+        - order_item_id: OI0000003
+          order_id: O000003
+          customer_id: C00001
+          product_id: P0003
+          order_date: 2026-12-02
+          order_ts: 2026-12-02 12:00:00
+          status: completed
+          currency: USD
+          channel: mobile
+          quantity: 1
+          unit_price: 60.0
+          discount_pct: 0.00
+          gross_amount: 60.0
+          discount_amount: 0.0
+          net_amount: 60.0
+          payment_id: PAY000003
+          payment_method: wallet
+          payment_status: captured
+          payment_amount: 60.0
+          is_completed: true
+          is_refunded: false
+          is_cancelled: false
+        - order_item_id: OI0000004
+          order_id: O000004
+          customer_id: C00003
+          product_id: P0004
+          order_date: 2026-12-02
+          order_ts: 2026-12-02 15:00:00
+          status: refunded
+          currency: EUR
+          channel: web
+          quantity: 1
+          unit_price: 25.0
+          discount_pct: 0.00
+          gross_amount: 25.0
+          discount_amount: 0.0
+          net_amount: 25.0
+          payment_id: PAY000004
+          payment_method: paypal
+          payment_status: refunded
+          payment_amount: 25.0
+          is_completed: false
+          is_refunded: true
+          is_cancelled: false
+  outputs:
+    query:
+      partial: true
+      rows:
+        - revenue_date: 2026-12-02
+          gross_revenue: 100.0
+          net_revenue: 100.0
+          completed_orders: 2
+          refunded_orders: 1
+          total_orders: 3
+          aov: 50.0
+          refund_rate: 0.3333
+          new_customers: 1
+          returning_customers: 1
