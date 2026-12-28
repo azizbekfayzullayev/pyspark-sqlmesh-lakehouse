@@ -1,6 +1,8 @@
 # PySpark + SQLMesh Medallion Lakehouse
 
-Production-style e-commerce lakehouse for **Azizbek Fayzullayev**. PySpark builds Bronze and Silver with explicit schemas, rule-based quarantine, and a quality report. SQLMesh builds a Gold star schema that runs locally on DuckDB with zero cloud credentials, and the same models promote to Snowflake or Databricks.
+[![CI](https://github.com/azizbekfayzullayev/pyspark-sqlmesh-lakehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/azizbekfayzullayev/pyspark-sqlmesh-lakehouse/actions/workflows/ci.yml)
+
+End-to-end e-commerce Medallion Lakehouse built with **PySpark**, **SQLMesh**, and **DuckDB**, with production deployment blueprints for **Azure Data Factory (ADF)**, **Databricks**, **Snowflake**, and **Azure SQL**. PySpark builds Bronze and Silver with explicit schemas, rule-based quarantine, and structured data-quality reporting; SQLMesh builds an incremental Gold star schema with audits and unit tests that runs locally with zero cloud credentials.
 
 The local path is fully reproducible (`--seed 42`) and is the same flow CI executes: generate dirty source data, ingest, validate, publish Silver, then test / plan / audit the warehouse.
 
