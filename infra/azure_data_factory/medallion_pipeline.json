@@ -1,0 +1,176 @@
+{
+  "name": "medallion_lakehouse_pipeline",
+  "properties": {
+    "description": "Orchestrates raw landing, Databricks PySpark Bronze/Silver, SQLMesh Gold refresh, and Azure SQL mart sync.",
+    "activities": [
+      {
+        "name": "LandRawEcommerceExtract",
+        "type": "Copy",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "DelimitedTextSource",
+            "storeSettings": {
+              "type": "AzureBlobFSReadSettings",
+              "recursive": true
+            }
+          },
+          "sink": {
+            "type": "DelimitedTextSink",
+            "storeSettings": {
+              "type": "AzureBlobFSWriteSettings"
+            }
+          },
+          "enableStaging": false
+        },
+        "inputs": [
+          {
+            "referenceName": "RawEcommerceSource",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "RawLandingZone",
+            "type": "DatasetReference"
+          }
+        ]
+      },
+      {
+        "name": "RunBronzeSilverPySpark",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "LandRawEcommerceExtract",
+            "dependencyConditions": ["Succeeded"]
+          }
+        ],
+        "policy": {
+          "timeout": "0.04:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookPath": "/Shared/lakehouse/bronze_silver_pipeline",
+          "baseParameters": {
+            "batch_date": {
+              "value": "@pipeline().parameters.batch_date",
+              "type": "Expression"
+            },
+            "raw_path": "abfss://raw@stlakehouseraw.dfs.core.windows.net/ecommerce/",
+            "bronze_path": "abfss://bronze@stlakehouseraw.dfs.core.windows.net/ecommerce/",
+            "silver_path": "abfss://silver@stlakehouseraw.dfs.core.windows.net/ecommerce/"
+          }
+        },
+        "linkedServiceName": {
+          "referenceName": "DatabricksLakehouse",
+          "type": "LinkedServiceReference"
+        }
+      },
+      {
+        "name": "RefreshSqlMeshGold",
+        "type": "DatabricksNotebook",
+        "dependsOn": [
+          {
+            "activity": "RunBronzeSilverPySpark",
+            "dependencyConditions": ["Succeeded"]
+          }
+        ],
+        "policy": {
+          "timeout": "0.03:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookPath": "/Shared/lakehouse/sqlmesh_gold_refresh",
+          "baseParameters": {
+            "gateway": "databricks",
+            "environment": "prod",
+            "batch_date": {
+              "value": "@pipeline().parameters.batch_date",
+              "type": "Expression"
+            }
+          }
+        },
+        "linkedServiceName": {
+          "referenceName": "DatabricksLakehouse",
+          "type": "LinkedServiceReference"
+        }
+      },
+      {
+        "name": "SyncGoldMartToAzureSql",
+        "type": "Copy",
+        "dependsOn": [
+          {
+            "activity": "RefreshSqlMeshGold",
+            "dependencyConditions": ["Succeeded"]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "source": {
+            "type": "ParquetSource",
+            "storeSettings": {
+              "type": "AzureBlobFSReadSettings",
+              "recursive": true
+            }
+          },
+          "sink": {
+            "type": "AzureSqlSink",
+            "writeBehavior": "upsert",
+            "upsertSettings": {
+              "useTempDB": true,
+              "keys": ["revenue_date"]
+            },
+            "sqlWriterUseTableLock": false,
+            "tableOption": "autoCreate"
+          },
+          "enableStaging": true,
+          "stagingSettings": {
+            "linkedServiceName": {
+              "referenceName": "LakehouseStagingStorage",
+              "type": "LinkedServiceReference"
+            },
+            "path": "adf-staging/gold-mart"
+          }
+        },
+        "inputs": [
+          {
+            "referenceName": "GoldDailyRevenueParquet",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "AzureSqlDailyRevenue",
+            "type": "DatasetReference"
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "batch_date": {
+        "type": "string",
+        "defaultValue": "2026-12-21"
+      }
+    },
+    "annotations": ["medallion", "pyspark", "sqlmesh", "azure-sql"]
+  }
+}

@@ -1,0 +1,49 @@
+# Local-first SQLMesh project. DuckDB reads Silver Parquet with zero cloud credentials.
+# Production gateways stay commented; copy values from .env.example when promoting.
+
+gateways:
+  local:
+    connection:
+      type: duckdb
+      database: data/warehouse/lakehouse.duckdb
+      concurrent_tasks: 1
+
+  # Production Snowflake gateway (sqlmesh --gateway snowflake plan)
+  # Requires: SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_PASSWORD,
+  #           SNOWFLAKE_WAREHOUSE, SNOWFLAKE_DATABASE, SNOWFLAKE_ROLE
+  # snowflake:
+  #   connection:
+  #     type: snowflake
+  #     account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+  #     user: "{{ env_var('SNOWFLAKE_USER') }}"
+  #     password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+  #     warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+  #     database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+  #     role: "{{ env_var('SNOWFLAKE_ROLE') }}"
+  #     concurrent_tasks: 4
+
+  # Production Databricks gateway (sqlmesh --gateway databricks plan)
+  # Requires: DATABRICKS_HOST, DATABRICKS_HTTP_PATH, DATABRICKS_TOKEN, DATABRICKS_CATALOG
+  # databricks:
+  #   connection:
+  #     type: databricks
+  #     server_hostname: "{{ env_var('DATABRICKS_HOST') }}"
+  #     http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+  #     access_token: "{{ env_var('DATABRICKS_TOKEN') }}"
+  #     catalog: "{{ env_var('DATABRICKS_CATALOG') }}"
+  #     concurrent_tasks: 4
+  #   state_connection:
+  #     type: duckdb
+  #     database: data/warehouse/databricks_state.duckdb
+
+default_gateway: local
+
+model_defaults:
+  dialect: duckdb
+  start: 2026-12-01
+  cron: '@daily'
+
+disable_anonymized_analytics: true
+
+linter:
+  enabled: false
